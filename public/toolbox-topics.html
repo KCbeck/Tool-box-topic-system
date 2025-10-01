@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toolbox Topics Library - Thalle Construction</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-logo">
+                <img src="/api/placeholder/90/90" alt="Thalle Construction Logo">
+            </div>
+            <h1>📚 Toolbox Topics Library</h1>
+            <p>365 Daily Safety Topics for Construction Teams</p>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <h2><span>➕</span>Add New Toolbox Topic</h2>
+                <form id="addTopicForm" class="topic-form">
+                    <div class="form-group">
+                        <label for="newTopicTitle">Topic Title:</label>
+                        <input type="text" id="newTopicTitle" name="title" required maxlength="100" placeholder="e.g., Ladder Safety Inspection">
+                    </div>
+                    <div class="form-group">
+                        <label for="newTopicDescription">Topic Description:</label>
+                        <textarea id="newTopicDescription" name="description" required maxlength="500" placeholder="Detailed safety instructions and key points to cover..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">💾 Add Topic</button>
+                </form>
+            </div>
+
+            <div class="section">
+                <h2><span>🎲</span>Random Topic Selection</h2>
+                <div class="random-section">
+                    <div class="topic-count">
+                        <span id="topicCount">0</span> topics available
+                    </div>
+                    <button class="btn btn-large" onclick="getRandomTopic()" id="randomBtn" disabled>🎯 Select Random Topic</button>
+                    <div id="randomTopicDisplay" class="topic-display-card" style="display: none;">
+                        <div class="topic-title"></div>
+                        <div class="topic-content"></div>
+                        <div class="topic-actions">
+                            <button class="btn btn-success" onclick="useThisTopic()">✅ Use This Topic Today</button>
+                            <button class="btn" onclick="getRandomTopic()">🔄 Get Another</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2><span>📋</span>Your Toolbox Topics</h2>
+                <div class="search-box">
+                    <input type="text" id="topicSearch" placeholder="🔍 Search your topics..." onkeyup="searchTopics()">
+                </div>
+
+                <div id="topicsTable" class="topics-table-container">
+                    <div class="empty-state">
+                        <p>No topics added yet. Add your first toolbox topic above!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-secondary" onclick="window.location.href='admin.html'">← Back to Admin</button>
+                <button class="btn btn-secondary" onclick="window.location.href='index.html'">🏠 Home</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allTopics = [];
+        let editingTopicId = null;
+
+        // Load topics when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCustomTopics();
+            setupFormHandler();
+        });
+
+        function setupFormHandler() {
+            document.getElementById('addTopicForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const formData = new FormData(e.target);
+                const topicData = {
+                    title: formData.get('title'),
+                    description: formData.get('description')
+                };
+
+                if (editingTopicId) {
+                    await updateTopic(editingTopicId, topicData);
+                } else {
+                    await addTopic(topicData);
+                }
+            });
+        }
+
+        async function loadCustomTopics() {
+            try {
+                const response = await fetch('/api/custom-toolbox-topics');
+                if (response.ok) {
+                    allTopics = await response.json();
+                } else {
+                    allTopics = [];
+                }
+                updateTopicCount();
+                displayTopics(allTopics);
+            } catch (error) {
+                console.error('Error loading topics:', error);
+                allTopics = [];
+                updateTopicCount();
+                displayTopics([]);
+            }
+        }
+
+        async function addTopic(topicData) {
+            try {
+                const response = await fetch('/api/custom-toolbox-topics', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(topicData)
+                });
+
+                if (response.ok) {
+                    // Clear form
+                    document.getElementById('addTopicForm').reset();
+                    // Reload topics
+                    await loadCustomTopics();
+                    alert('Topic added successfully!');
+                } else {
+                    alert('Error adding topic. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error adding topic:', error);
+                alert('Error adding topic. Please try again.');
+            }
+        }
+
+        async function updateTopic(id, topicData) {
+            try {
+                const response = await fetch(`/api/custom-toolbox-topics/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(topicData)
+                });
+
+                if (response.ok) {
+                    // Clear form and editing state
+                    document.getElementById('addTopicForm').reset();
+                    editingTopicId = null;
+                    document.querySelector('#addTopicForm button[type="submit"]').textContent = '💾 Add Topic';
+                    // Reload topics
+                    await loadCustomTopics();
+                    alert('Topic updated successfully!');
+                } else {
+                    alert('Error updating topic. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error updating topic:', error);
+                alert('Error updating topic. Please try again.');
+            }
+        }
+
+        async function deleteTopic(id) {
+            if (!confirm('Are you sure you want to delete this topic?')) return;
+
+            try {
+                const response = await fetch(`/api/custom-toolbox-topics/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    await loadCustomTopics();
+                    alert('Topic deleted successfully!');
+                } else {
+                    alert('Error deleting topic. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error deleting topic:', error);
+                alert('Error deleting topic. Please try again.');
+            }
+        }
+
+        function editTopic(id) {
+            const topic = allTopics.find(t => t.id === id);
+            if (topic) {
+                document.getElementById('newTopicTitle').value = topic.title;
+                document.getElementById('newTopicDescription').value = topic.description;
+                editingTopicId = id;
+                document.querySelector('#addTopicForm button[type="submit"]').textContent = '💾 Update Topic';
+                
+                // Scroll to form
+                document.getElementById('addTopicForm').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function cancelEdit() {
+            document.getElementById('addTopicForm').reset();
+            editingTopicId = null;
+            document.querySelector('#addTopicForm button[type="submit"]').textContent = '💾 Add Topic';
+        }
+
+        function updateTopicCount() {
+            document.getElementById('topicCount').textContent = allTopics.length;
+            const randomBtn = document.getElementById('randomBtn');
+            randomBtn.disabled = allTopics.length === 0;
+            if (allTopics.length === 0) {
+                randomBtn.textContent = '🎯 No Topics Available';
+            } else {
+                randomBtn.textContent = '🎯 Select Random Topic';
+            }
+        }
+
+        function getRandomTopic() {
+            if (allTopics.length === 0) return;
+            
+            const randomIndex = Math.floor(Math.random() * allTopics.length);
+            const topic = allTopics[randomIndex];
+            
+            const display = document.getElementById('randomTopicDisplay');
+            display.querySelector('.topic-title').textContent = topic.title;
+            display.querySelector('.topic-content').textContent = topic.description;
+            display.style.display = 'block';
+            
+            // Store current random topic
+            display.dataset.topicId = topic.id;
+            
+            // Scroll to the random topic
+            display.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        async function useThisTopic() {
+            const display = document.getElementById('randomTopicDisplay');
+            const topicTitle = display.querySelector('.topic-title').textContent;
+            const topicContent = display.querySelector('.topic-content').textContent;
+            
+            await setDailyTopic(topicTitle, topicContent);
+        }
+
+        async function selectTopic(topicId) {
+            const topic = allTopics.find(t => t.id === topicId);
+            if (topic) {
+                await setDailyTopic(topic.title, topic.description);
+            }
+        }
+
+        async function setDailyTopic(title, description) {
+            // Get today's date
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            const dateString = `${year}-${month}-${day}`;
+
+            const topicData = {
+                title: title,
+                description: description,
+                project: 'Construction Site', // Default project name
+                date: dateString,
+                createdBy: 'Ronald Becker'
+            };
+
+            try {
+                const response = await fetch('/api/daily-topic', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(topicData)
+                });
+
+                if (response.ok) {
+                    alert(`✅ "${title}" has been set as today's daily topic!`);
+                    // Optionally redirect to admin or supervisors page
+                    if (confirm('Topic set successfully! Would you like to go to the Admin dashboard?')) {
+                        window.location.href = 'admin.html';
+                    }
+                } else {
+                    alert('❌ Error setting daily topic. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error setting daily topic:', error);
+                alert('❌ Error setting daily topic. Please try again.');
+            }
+        }
+
+        function searchTopics() {
+            const searchTerm = document.getElementById('topicSearch').value.toLowerCase();
+            let filteredTopics = allTopics;
+            
+            if (searchTerm) {
+                filteredTopics = allTopics.filter(topic => 
+                    topic.title.toLowerCase().includes(searchTerm) || 
+                    topic.description.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            displayTopics(filteredTopics);
+        }
+
+        function displayTopics(topics) {
+            const container = document.getElementById('topicsTable');
+            
+            if (topics.length === 0) {
+                if (allTopics.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><p>No topics added yet. Add your first toolbox topic above!</p></div>';
+                } else {
+                    container.innerHTML = '<p class="no-topics">No topics found matching your search.</p>';
+                }
+                return;
+            }
+            
+            container.innerHTML = `
+                <table class="topics-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Topic Title</th>
+                            <th>Description</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${topics.map(topic => `
+                            <tr>
+                                <td>${topic.id}</td>
+                                <td class="topic-title-cell">${topic.title}</td>
+                                <td class="topic-description-cell">${topic.description}</td>
+                                <td class="actions-cell">
+                                    <button class="btn btn-small btn-primary" onclick="editTopic(${topic.id})" title="Edit">✏️</button>
+                                    <button class="btn btn-small btn-danger" onclick="deleteTopic(${topic.id})" title="Delete">🗑️</button>
+                                    <button class="btn btn-small btn-success" onclick="selectTopic(${topic.id})" title="Use Topic">✅</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supervisors View - Daily Safety Topics</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-logo">
+                <img src="logo.png" alt="Thalle Construction Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <div class="header-logo-placeholder" style="display: none;">TC</div>
+            </div>
+            <h1>THALLE CONSTRUCTION COMPANY</h1>
+            <p>"A Tully Group Company"</p>
+            <div class="supervisor-badge">👷‍♂️ Supervisors & Foremen</div>
+        </div>
+
+        <div id="content">
+            <div class="loading">Loading today's safety topic...</div>
+        </div>
+    </div>
+
+    <script>
+        let currentTopic = null;
+        let signatures = [];
+        let reportVisible = false;
+        const today = new Date().toISOString().split('T')[0];
+
+        // Load topic on page load
+        loadDailyTopic();
+
+        async function loadDailyTopic() {
+            try {
+                const response = await fetch(`/api/daily-topic/${today}`);
+                
+                if (response.ok) {
+                    currentTopic = await response.json();
+                    displayTopic();
+                } else {
+                    displayNoTopic();
+                }
+            } catch (error) {
+                console.error('Error loading topic:', error);
+                displayError();
+            }
+        }
+
+        async function loadSignatures() {
+            try {
+                const response = await fetch(`/api/daily-signatures/${today}`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    signatures = data.signatures || [];
+                    displaySignatures();
+                } else {
+                    document.getElementById('signatureContainer').innerHTML = `
+                        <div class="no-topic">
+                            <h3>📝 No Signatures Yet</h3>
+                            <p>No signatures have been collected for today's topic.</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading signatures:', error);
+                document.getElementById('signatureContainer').innerHTML = `
+                    <div class="error">
+                        <h3>⚠️ Error Loading Signatures</h3>
+                        <p>Unable to load signatures. Please try again.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function toggleSignatureReport() {
+            const reportSection = document.getElementById('signatureReport');
+            const button = event.target;
+            
+            if (reportVisible) {
+                reportSection.style.display = 'none';
+                button.textContent = '📊 View Signatures Report';
+                reportVisible = false;
+            } else {
+                reportSection.style.display = 'block';
+                button.textContent = '📊 Hide Signatures Report';
+                reportVisible = true;
+                loadSignatures();
+            }
+        }
+
+        function displaySignatures() {
+            const container = document.getElementById('signatureContainer');
+            
+            if (signatures.length > 0) {
+                const completionRate = Math.round((signatures.length / 10) * 100);
+                
+                container.innerHTML = `
+                    <div class="signature-controls no-print">
+                        <button onclick="printReport()" class="btn btn-secondary">🖨️ Print Report</button>
+                    </div>
+                    
+                    <table class="signatures-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Title</th>
+                                <th>Company</th>
+                                <th>Signature</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${signatures.map(signature => `
+                                <tr>
+                                    <td class="employee-name">${signature.name}</td>
+                                    <td>${signature.title}</td>
+                                    <td>${signature.company}</td>
+                                    <td>
+                                        <img src="${signature.signature}" alt="Signature" class="signature-image">
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="no-topic">
+                        <h3>📝 No Signatures Collected</h3>
+                        <p>No signatures have been collected for today's topic yet.</p>
+                        <p>Share the QR code with your team to start collecting signatures.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function displayTopic() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="content">
+                    <div class="topic-section">
+                        <h2><span>📋</span>Today's Safety Topic</h2>
+                        
+                        <div class="topic-title">${currentTopic.title}</div>
+                        
+                        <div class="topic-description">${currentTopic.description}</div>
+                        
+                        <div class="topic-details">
+                            <div class="detail-item">
+                                <div class="detail-label">Project</div>
+                                <div class="detail-value">${currentTopic.project}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Date</div>
+                                <div class="detail-value">${new Date(currentTopic.date).toLocaleDateString('en-US', { 
+                                    weekday: 'long', 
+                                    year: 'numeric', 
+                                    month: 'long', 
+                                    day: 'numeric' 
+                                })}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Set by</div>
+                                <div class="detail-value">${currentTopic.createdBy}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Topic ID</div>
+                                <div class="detail-value">${currentTopic.id}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <button class="btn" onclick="toggleSignatureReport()">📊 View Signatures Report</button>
+                        <button class="btn btn-secondary" onclick="loadDailyTopic()">🔄 Refresh Topic</button>
+                    </div>
+
+                    <!-- Signature Report Section -->
+                    <div id="signatureReport" style="display: none; margin-top: 30px;">
+                        <div class="topic-section">
+                            <h2><span>✍️</span>Today's Signatures</h2>
+                            <div id="signatureContainer">
+                                <div class="loading">Loading signatures...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function displayNoTopic() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="no-topic">
+                    <h3>📝 No Safety Topic Set</h3>
+                    <p>No safety topic has been assigned for today.</p>
+                    <p>Contact the safety manager to set today's topic.</p>
+                    <div style="margin-top: 20px;">
+                        <button class="btn btn-secondary" onclick="loadDailyTopic()">🔄 Check Again</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function displayError() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="error">
+                    <h3>⚠️ Error Loading Topic</h3>
+                    <p>Unable to load today's safety topic. Please check your connection and try again.</p>
+                    <div style="margin-top: 20px;">
+                        <button class="btn btn-secondary" onclick="loadDailyTopic()">🔄 Try Again</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function printReport() {
+            // Add current date and time to the report
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            const timeStr = now.toLocaleTimeString('en-US');
+            
+            // Create a print-specific header
+            const printHeader = document.createElement('div');
+            printHeader.className = 'print-header';
+            printHeader.style.display = 'none';
+            printHeader.innerHTML = `
+                <h1>THALLE CONSTRUCTION COMPANY</h1>
+                <h2>Daily Safety Signature Report</h2>
+                <p>Generated on: ${dateStr} at ${timeStr}</p>
+                <p>Topic: ${currentTopic ? currentTopic.title : 'N/A'}</p>
+            `;
+            
+            // Insert the print header at the beginning of the container
+            const container = document.querySelector('.container');
+            container.insertBefore(printHeader, container.firstChild);
+            
+            // Print the page
+            window.print();
+            
+            // Remove the print header after printing
+            setTimeout(() => {
+                if (printHeader && printHeader.parentNode) {
+                    printHeader.parentNode.removeChild(printHeader);
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

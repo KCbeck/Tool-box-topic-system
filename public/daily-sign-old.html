@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Safety Topic - Signature Required</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .company-header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .company-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        .company-tagline {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .topic-header {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .topic-date {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .topic-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .topic-project {
+            font-size: 16px;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 15px;
+            display: inline-block;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .topic-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 5px solid #e74c3c;
+        }
+
+        .topic-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .topic-description {
+            line-height: 1.6;
+            color: #555;
+            font-size: 16px;
+        }
+
+        .signature-section {
+            background: #fff;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .signature-section h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #e74c3c;
+        }
+
+        .canvas-container {
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            background: white;
+            position: relative;
+            margin: 15px 0;
+        }
+
+        #signatureCanvas {
+            display: block;
+            border-radius: 6px;
+            cursor: crosshair;
+        }
+
+        .canvas-instructions {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .canvas-controls {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 5px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+        }
+
+        .acknowledgment {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #e74c3c;
+            margin: 20px 0;
+        }
+
+        .acknowledgment input[type="checkbox"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 18px;
+        }
+
+        .error {
+            text-align: center;
+            padding: 50px;
+            color: #dc3545;
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 8px;
+        }
+
+        .success {
+            text-align: center;
+            padding: 50px;
+            color: #155724;
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .topic-title {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="company-header">
+            <div class="company-name">THALLE CONSTRUCTION COMPANY</div>
+            <div class="company-tagline">"A Tully Group Company"</div>
+        </div>
+
+        <div id="content">
+            <div class="loading">Loading today's topic...</div>
+        </div>
+    </div>
+
+    <script>
+        let currentTopic = null;
+        let isDrawing = false;
+        let canvas = null;
+        let ctx = null;
+
+        // Load today's topic
+        loadDailyTopic();
+
+        async function loadDailyTopic() {
+            try {
+                const today = new Date().toISOString().split('T')[0];
+                const response = await fetch(`/api/daily-topic/${today}`);
+                
+                if (response.ok) {
+                    currentTopic = await response.json();
+                    displayTopic();
+                } else {
+                    displayNoTopic();
+                }
+            } catch (error) {
+                console.error('Error loading topic:', error);
+                displayError();
+            }
+        }
+
+        function displayTopic() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="topic-header">
+                    <div class="topic-date">📅 ${new Date(currentTopic.date).toLocaleDateString('en-US', { 
+                        weekday: 'long', 
+                        year: 'numeric', 
+                        month: 'long', 
+                        day: 'numeric' 
+                    })}</div>
+                    <div class="topic-title">${currentTopic.title}</div>
+                    <div class="topic-project">Project: ${currentTopic.project}</div>
+                </div>
+
+                <div class="content">
+                    <div style="background: #2c3e50; color: white; padding: 20px; border-radius: 10px; margin-bottom: 25px; text-align: center;">
+                        <h2 style="margin: 0; font-size: 24px; font-weight: bold;">📋 TODAY'S TOPIC</h2>
+                        <p style="margin: 10px 0 0 0; font-size: 20px; font-weight: bold; color: #f39c12;">${currentTopic.title}</p>
+                    </div>
+
+                    <div class="important-notice" style="background: #fff3cd; border: 2px solid #ffc107; border-radius: 10px; padding: 20px; margin-bottom: 25px; text-align: center;">
+                        <h3 style="color: #856404; margin-bottom: 10px;">⚠️ DAILY SAFETY TOPIC</h3>
+                        <p style="color: #856404; font-size: 16px; font-weight: bold; margin-bottom: 5px;">You are signing acknowledgment for:</p>
+                        <p style="color: #856404; font-size: 18px; font-weight: bold;">"${currentTopic.title}"</p>
+                    </div>
+
+                    <div class="topic-section">
+                        <h3>📋 Topic Details</h3>
+                        <div class="topic-description">${currentTopic.description}</div>
+                    </div>
+
+                    <div class="signature-section">
+                        <h3>✍️ Daily Safety Topic Acknowledgment & Signature</h3>
+                        <p style="color: #666; margin-bottom: 20px; font-style: italic;">
+                            Complete the form below to acknowledge your understanding of today's safety topic: "<strong>${currentTopic.title}</strong>"
+                        </p>
+                        
+                        <form id="signatureForm">
+                            <div class="form-group">
+                                <label for="name">Full Name *</label>
+                                <input type="text" id="name" name="name" required 
+                                       placeholder="Enter your full name">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="title">Job Title *</label>
+                                <input type="text" id="title" name="title" required 
+                                       placeholder="e.g., Foreman, Superintendent">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="company">Company *</label>
+                                <input type="text" id="company" name="company" required 
+                                       value="Thalle Construction" placeholder="Company name">
+                            </div>
+
+                            <div class="acknowledgment">
+                                <label style="display: flex; align-items: flex-start; cursor: pointer;">
+                                    <input type="checkbox" id="acknowledge" required style="margin-top: 3px;">
+                                    <span>I acknowledge that I have read and understood today's safety topic: "<strong>${currentTopic.title}</strong>". I understand the importance of this topic and agree to follow all safety protocols and guidelines as discussed. By signing below, I confirm my attendance and comprehension of this daily safety briefing.</span>
+                                </label>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Digital Signature *</label>
+                                <div class="canvas-instructions">
+                                    Sign in the box below using your finger or mouse
+                                </div>
+                                <div class="canvas-container">
+                                    <canvas id="signatureCanvas" width="400" height="150"></canvas>
+                                </div>
+                                <div class="canvas-controls">
+                                    <button type="button" class="btn btn-secondary" onclick="clearSignature()">🗑️ Clear</button>
+                                </div>
+                            </div>
+
+                            <div style="text-align: center; margin-top: 30px;">
+                                <button type="submit" class="btn">✅ Submit Signature</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+
+            initializeCanvas();
+        }
+
+        function displayNoTopic() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="topic-header">
+                    <div class="topic-date">📅 ${new Date().toLocaleDateString('en-US', { 
+                        weekday: 'long', 
+                        year: 'numeric', 
+                        month: 'long', 
+                        day: 'numeric' 
+                    })}</div>
+                    <div class="topic-title">No Topic Set</div>
+                </div>
+
+                <div class="content">
+                    <div class="error">
+                        <h3>📋 No Topic Available</h3>
+                        <p>No topic has been set for today. Please contact your safety manager (Ronald Becker) to set up today's topic.</p>
+                        <button class="btn" onclick="loadDailyTopic()">🔄 Refresh</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function displayError() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="content">
+                    <div class="error">
+                        <h3>❌ Error Loading Topic</h3>
+                        <p>Unable to load today's topic. Please check your connection and try again.</p>
+                        <button class="btn" onclick="loadDailyTopic()">🔄 Try Again</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function initializeCanvas() {
+            canvas = document.getElementById('signatureCanvas');
+            ctx = canvas.getContext('2d');
+            
+            // Set canvas size based on container
+            const container = canvas.parentElement;
+            const containerWidth = container.offsetWidth - 4; // Account for border
+            canvas.width = Math.min(400, containerWidth);
+            canvas.height = 150;
+            
+            // Set drawing styles
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // Mouse events
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+
+            // Touch events for mobile
+            canvas.addEventListener('touchstart', handleTouch);
+            canvas.addEventListener('touchmove', handleTouch);
+            canvas.addEventListener('touchend', stopDrawing);
+
+            // Form submission
+            document.getElementById('signatureForm').addEventListener('submit', submitSignature);
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            const rect = canvas.getBoundingClientRect();
+            ctx.beginPath();
+            ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            const rect = canvas.getBoundingClientRect();
+            ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+            ctx.stroke();
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        function handleTouch(e) {
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            const touch = e.touches[0];
+            
+            if (e.type === 'touchstart') {
+                isDrawing = true;
+                ctx.beginPath();
+                ctx.moveTo(touch.clientX - rect.left, touch.clientY - rect.top);
+            } else if (e.type === 'touchmove' && isDrawing) {
+                ctx.lineTo(touch.clientX - rect.left, touch.clientY - rect.top);
+                ctx.stroke();
+            }
+        }
+
+        function clearSignature() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function isCanvasEmpty() {
+            const blank = document.createElement('canvas');
+            blank.width = canvas.width;
+            blank.height = canvas.height;
+            return canvas.toDataURL() === blank.toDataURL();
+        }
+
+        async function submitSignature(e) {
+            e.preventDefault();
+            
+            // Validate signature
+            if (isCanvasEmpty()) {
+                alert('Please provide your signature before submitting.');
+                return;
+            }
+            
+            // Validate acknowledgment
+            if (!document.getElementById('acknowledge').checked) {
+                alert('Please acknowledge that you have read and understood the topic.');
+                return;
+            }
+            
+            const formData = new FormData(e.target);
+            const signature = canvas.toDataURL();
+            
+            const data = {
+                name: formData.get('name'),
+                title: formData.get('title'),
+                company: formData.get('company'),
+                signature: signature,
+                topicId: currentTopic.id,
+                topicTitle: currentTopic.title,
+                date: currentTopic.date,
+                timestamp: new Date().toISOString()
+            };
+            
+            try {
+                const response = await fetch('/api/daily-signature', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    displaySuccess();
+                } else {
+                    alert('Error submitting signature. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error submitting signature. Please try again.');
+            }
+        }
+
+        function displaySuccess() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="topic-header">
+                    <div class="topic-title">✅ Signature Submitted</div>
+                </div>
+
+                <div class="content">
+                    <div class="success">
+                        <h3>Thank You!</h3>
+                        <p>Your signature has been successfully submitted for today's topic:</p>
+                        <p><strong>"${currentTopic.title}"</strong></p>
+                        <p>Stay safe and have a great day!</p>
+                        <br>
+                        <button class="btn" onclick="window.location.reload()">📝 Sign Another Topic</button>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

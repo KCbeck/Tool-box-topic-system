@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Daily Topic Manager</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-logo">
+                <!-- Replace the src with your actual logo URL or local file -->
+                <img src="logo.png" alt="Thalle Construction Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <div class="header-logo-placeholder" style="display: none;">TC</div>
+            </div>
+            <h1>THALLE CONSTRUCTION COMPANY</h1>
+            <p>"A Tully Group Company"</p>
+            <div class="admin-badge">👤 Ronald Becker - Safety Manager</div>
+        </div>
+
+        <div class="content">
+            <!-- Current Topic Section -->
+            <div class="section">
+                <h2>📋 Today's Assigned Topic</h2>
+                <p style="color: #666; margin-bottom: 20px; font-style: italic;">Current topic for <span id="currentDate"></span></p>
+                <div id="currentTopicDisplay">
+                    <div class="alert alert-info">
+                        Loading current topic...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload New Topic Section -->
+            <div class="section">
+                <h2>📝 Set New Daily Topic</h2>
+                <form id="topicForm">
+                    <div class="form-group">
+                        <label for="topicTitle">Topic Title:</label>
+                        <input type="text" id="topicTitle" name="topicTitle" required 
+                               placeholder="e.g., PPE Requirements, Safety Briefing, Weather Alert">
+                    </div>
+                    <div class="form-group">
+                        <label for="topicDescription">Topic Description:</label>
+                        <textarea id="topicDescription" name="topicDescription" required 
+                                  placeholder="Detailed description of today's topic that foremen and superintendents need to read and acknowledge..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="project">Project:</label>
+                        <input type="text" id="project" name="project" required 
+                               value="22-379" placeholder="Project number or name">
+                    </div>
+                    <button type="submit" class="btn">🚀 Set Today's Topic</button>
+                </form>
+            </div>
+
+            <!-- QR Code Section -->
+            <div class="section">
+                <h2>📱 Daily QR Code for Team</h2>
+                <div class="qr-section">
+                    <h3>Same QR Code Used Daily</h3>
+                    <p>Print this QR code and post it in common areas. It will always show today's topic.</p>
+                    <div class="qr-code" id="qrCodeContainer">
+                        <!-- QR Code will be generated here -->
+                        <div style="width: 200px; height: 200px; background: #f0f0f0; margin: 0 auto; display: flex; align-items: center; justify-content: center; border: 2px solid #ddd;">
+                            QR Code<br>Loading...
+                        </div>
+                    </div>
+                    <div class="qr-url" id="qrUrl">
+                        Loading URL...
+                    </div>
+                    <button class="btn btn-secondary" onclick="printQR()">🖨️ Print QR Code</button>
+                </div>
+            </div>
+
+            <!-- Calendar Reports Section -->
+            <div class="section">
+                <h2>📅 View Daily Reports</h2>
+                <p style="color: #666; margin-bottom: 20px; font-style: italic;">Click any date below to view that day's safety topic and signature report</p>
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <button class="calendar-nav" onclick="previousMonth()">‹</button>
+                        <h3 id="currentMonth">Loading...</h3>
+                        <button class="calendar-nav" onclick="nextMonth()">›</button>
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid">
+                        <!-- Calendar will be generated here -->
+                        <div class="calendar-days-header">
+                            <div class="calendar-day-header">Sun</div>
+                            <div class="calendar-day-header">Mon</div>
+                            <div class="calendar-day-header">Tue</div>
+                            <div class="calendar-day-header">Wed</div>
+                            <div class="calendar-day-header">Thu</div>
+                            <div class="calendar-day-header">Fri</div>
+                            <div class="calendar-day-header">Sat</div>
+                        </div>
+                        <div class="calendar-days" id="calendarDaysContainer">
+                            <div class="calendar-loading">
+                                <p>Generating calendar...</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="selected-date-info">
+                        <p>Click on any date to view the daily report</p>
+                        <p>Selected Date: <span id="selectedDateDisplay">Click a date above</span></p>
+                    </div>
+                </div>
+
+                <div id="reportSection" style="display: none; margin-top: 30px;">
+                    <h3><span>📋</span>Daily Report - <span id="reportDateTitle"></span></h3>
+                    <div id="reportContent">
+                        <!-- Report content will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions Section -->
+            <div class="section">
+                <h2>🎯 Quick Actions</h2>
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="window.location.href='toolbox-topics.html'">📚 Toolbox Topics Library</button>
+                    <button class="btn btn-secondary" onclick="window.location.href='/'">🏠 Back to Home</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script>
+        // Get today's date with proper timezone handling
+        function getTodaysDate() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+        
+        const today = getTodaysDate();
+        console.log('Today\'s date:', today);
+        
+        // Display current date in a readable format
+        const currentDateElement = document.getElementById('currentDate');
+        if (currentDateElement) {
+            const dateObj = new Date();
+            currentDateElement.textContent = dateObj.toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+        
+        // Daily signature URL (same every day)
+        const dailySignatureUrl = `${window.location.origin}/daily-sign.html`;
+        
+        // Check if a topic was selected from toolbox topics
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('topic') === 'selected') {
+            const selectedTopic = localStorage.getItem('selectedTopic');
+            if (selectedTopic) {
+                const topic = JSON.parse(selectedTopic);
+                document.getElementById('topicTitle').value = topic.title;
+                document.getElementById('topicDescription').value = topic.description;
+                localStorage.removeItem('selectedTopic'); // Clean up
+                
+                // Scroll to form
+                document.getElementById('topicForm').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        // Load current topic and QR code asynchronously (don't block calendar)
+        setTimeout(() => {
+            loadCurrentTopic();
+            generateQRCode();
+        }, 0);
+
+        // Topic form submission
+        document.getElementById('topicForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = {
+                title: formData.get('topicTitle'),
+                description: formData.get('topicDescription'),
+                project: formData.get('project'),
+                date: today,
+                createdBy: 'Ronald Becker'
+            };
+            
+            try {
+                const response = await fetch('/api/daily-topic', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    showAlert('success', 'Daily topic set successfully!');
+                    e.target.reset();
+                    // Add a small delay to ensure the server has processed the data
+                    setTimeout(() => {
+                        loadCurrentTopic();
+                    }, 500);
+                } else {
+                    const errorData = await response.json();
+                    showAlert('error', `Failed to set topic: ${errorData.error || 'Unknown error'}`);
+                }
+            } catch (error) {
+                console.error('Error setting topic:', error);
+                showAlert('error', 'Network error: Unable to set topic. Please try again.');
+            }
+        });
+
+        async function loadCurrentTopic() {
+            try {
+                console.log('Loading topic for date:', today);
+                const response = await fetch(`/api/daily-topic/${today}`);
+                const topicDisplay = document.getElementById('currentTopicDisplay');
+                
+                if (response.ok) {
+                    const topic = await response.json();
+                    console.log('Topic loaded successfully:', topic);
+                    topicDisplay.innerHTML = `
+                        <div class="current-topic">
+                            <div class="alert alert-success" style="border-left: 5px solid #28a745;">
+                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                    <span style="font-size: 24px; margin-right: 10px;">📋</span>
+                                    <h3 style="margin: 0; color: #155724; font-size: 20px;">ASSIGNED TOPIC: ${topic.title}</h3>
+                                </div>
+                                <div style="background: rgba(255,255,255,0.8); padding: 15px; border-radius: 8px;">
+                                    <p style="margin: 8px 0; font-size: 16px;"><strong>Description:</strong> ${topic.description}</p>
+                                    <p style="margin: 8px 0;"><strong>Project:</strong> ${topic.project}</p>
+                                    <p style="margin: 8px 0;"><strong>Set by:</strong> ${topic.createdBy}</p>
+                                    <p style="margin: 8px 0; color: #666; font-size: 14px;"><strong>Date:</strong> ${new Date(topic.date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    console.log('No topic found for today');
+                    topicDisplay.innerHTML = `
+                        <div class="alert alert-info" style="border-left: 5px solid #17a2b8;">
+                            <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                                <span style="font-size: 24px; margin-right: 10px;">📝</span>
+                                <h3 style="margin: 0; color: #0c5460;">NO TOPIC ASSIGNED</h3>
+                            </div>
+                            <p style="margin: 0; font-size: 16px;">No safety topic has been set for today.</p>
+                            <p style="margin: 5px 0 0 0; font-style: italic;">Use the form below to assign today's safety topic for your team.</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading topic:', error);
+                document.getElementById('currentTopicDisplay').innerHTML = `
+                    <div class="alert alert-warning">
+                        <strong>Unable to load current topic.</strong><br>
+                        Error: ${error.message}<br>
+                        <button class="btn" onclick="loadCurrentTopic()">🔄 Try Again</button>
+                    </div>
+                `;
+            }
+        }
+
+        function generateQRCode() {
+            const qrContainer = document.getElementById('qrCodeContainer');
+            const qrUrlDisplay = document.getElementById('qrUrl');
+            
+            qrUrlDisplay.textContent = dailySignatureUrl;
+            
+            QRCode.toCanvas(qrContainer, dailySignatureUrl, {
+                width: 200,
+                margin: 2,
+                color: {
+                    dark: '#000000',
+                    light: '#FFFFFF'
+                }
+            }, function (error) {
+                if (error) {
+                    console.error('QR Code generation error:', error);
+                    qrContainer.innerHTML = '<p>Error generating QR code</p>';
+                }
+            });
+        }
+
+        function printQR() {
+            const printWindow = window.open('', '_blank');
+            const qrCanvas = document.querySelector('#qrCodeContainer canvas');
+            
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Daily Signature QR Code</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; text-align: center; padding: 20px; }
+                        .header { margin-bottom: 30px; }
+                        .qr-container { margin: 20px 0; }
+                        .instructions { margin-top: 20px; font-size: 14px; color: #666; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>THALLE CONSTRUCTION COMPANY</h1>
+                        <h2>Daily Safety Topic Signature</h2>
+                    </div>
+                    <div class="qr-container">
+                        ${qrCanvas ? qrCanvas.outerHTML : '<p>QR Code not available</p>'}
+                    </div>
+                    <div class="instructions">
+                        <p><strong>Scan this QR code daily to:</strong></p>
+                        <p>• Read today's safety topic</p>
+                        <p>• Sign acknowledgment</p>
+                        <p>• Submit your signature</p>
+                        <br>
+                        <p><strong>URL:</strong> ${dailySignatureUrl}</p>
+                    </div>
+                </body>
+                </html>
+            `);
+            
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        function showAlert(type, message) {
+            const alertClass = type === 'success' ? 'alert-success' : 'alert-info';
+            const alertDiv = `<div class="alert ${alertClass}">${message}</div>`;
+            
+            // Show alert at top of current topic section
+            const currentSection = document.getElementById('currentTopicDisplay');
+            currentSection.insertAdjacentHTML('afterbegin', alertDiv);
+            
+            // Remove alert after 3 seconds
+            setTimeout(() => {
+                const alerts = document.querySelectorAll('.alert');
+                if (alerts.length > 1) alerts[0].remove();
+            }, 3000);
+        }
+
+        // Calendar functionality
+        let currentCalendarDate = new Date();
+        let selectedDate = null;
+        let selectedDateString = null;
+
+        // Initialize calendar immediately when script loads
+        function initializeCalendar() {
+            // Retry until DOM elements are available
+            const calendarGrid = document.getElementById('calendarGrid');
+            if (!calendarGrid) {
+                setTimeout(initializeCalendar, 10);
+                return;
+            }
+            generateCalendar();
+        }
+
+        // Start calendar initialization immediately
+        setTimeout(initializeCalendar, 0);
+
+        function generateCalendar() {
+            const year = currentCalendarDate.getFullYear();
+            const month = currentCalendarDate.getMonth();
+            
+            // Update month display
+            const monthNames = [
+                "January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December"
+            ];
+            document.getElementById('currentMonth').textContent = `${monthNames[month]} ${year}`;
+
+            // Get first day of month and number of days
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const today = new Date();
+
+            // Generate calendar grid (days only, header is already in HTML)
+            let calendarHTML = '';
+
+            // Empty cells for days before month starts
+            for (let i = 0; i < firstDay; i++) {
+                calendarHTML += '<div class="calendar-day empty"></div>';
+            }
+
+            // Days of the month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = new Date(year, month, day);
+                const dateString = formatDateString(date);
+                const isToday = date.toDateString() === today.toDateString();
+                const isFuture = date > today;
+                const isSelected = selectedDate && selectedDate.toDateString() === date.toDateString();
+                
+                let dayClass = 'calendar-day';
+                if (isToday) dayClass += ' today';
+                if (isFuture) dayClass += ' future';
+                if (isSelected) dayClass += ' selected';
+
+                calendarHTML += `
+                    <div class="${dayClass}" onclick="selectCalendarDate('${dateString}')" data-date="${dateString}">
+                        <span class="day-number">${day}</span>
+                    </div>
+                `;
+            }
+
+            document.getElementById('calendarDaysContainer').innerHTML = calendarHTML;
+        }
+
+        function selectCalendarDate(dateString) {
+            // Remove previous selection
+            document.querySelectorAll('.calendar-day').forEach(day => {
+                day.classList.remove('selected');
+            });
+
+            // Add selection to clicked day
+            const dayElement = document.querySelector(`[data-date="${dateString}"]`);
+            if (dayElement) {
+                dayElement.classList.add('selected');
+            }
+
+            // Store both the date object and the original date string
+            selectedDate = new Date(dateString + 'T12:00:00'); // Add time to avoid timezone issues
+            selectedDateString = dateString; // Store the original string
+            const displayElement = document.getElementById('selectedDateDisplay');
+            if (displayElement) {
+                displayElement.textContent = formatDisplayDate(selectedDate);
+            }
+            
+            // Immediately load the report for the selected date
+            loadSelectedReport();
+        }
+
+        function formatDateString(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function formatDisplayDate(date) {
+            return date.toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+
+        function previousMonth() {
+            currentCalendarDate.setMonth(currentCalendarDate.getMonth() - 1);
+            generateCalendar();
+        }
+
+        function nextMonth() {
+            currentCalendarDate.setMonth(currentCalendarDate.getMonth() + 1);
+            generateCalendar();
+        }
+
+        // Cache for report existence to avoid repeated API calls
+        const reportExistenceCache = new Map();
+
+        async function loadReportIndicators(year, month) {
+            try {
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                const promises = [];
+                
+                // Create all promises for parallel execution
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const date = new Date(year, month, day);
+                    const dateString = formatDateString(date);
+                    promises.push(checkAndUpdateIndicator(dateString));
+                }
+                
+                // Execute all API calls in parallel
+                await Promise.all(promises);
+            } catch (error) {
+                // Silently handle errors to not block calendar display
+            }
+        }
+
+        async function checkAndUpdateIndicator(dateString) {
+            try {
+                // Check cache first
+                let hasReport = reportExistenceCache.get(dateString);
+                if (hasReport === undefined) {
+                    hasReport = await checkReportExists(dateString);
+                    reportExistenceCache.set(dateString, hasReport);
+                }
+
+                const indicator = document.getElementById(`indicator-${dateString}`);
+                if (indicator) {
+                    if (hasReport) {
+                        indicator.style.color = '#28a745'; // Green for reports
+                        indicator.title = 'Report available';
+                    } else {
+                        indicator.style.color = '#dc3545'; // Red for no reports
+                        indicator.title = 'No report';
+                    }
+                }
+            } catch (error) {
+                // Silently handle individual errors
+            }
+        }
+
+        async function checkReportExists(dateString) {
+            try {
+                const response = await fetch(`/api/daily-topic/${dateString}`, {
+                    method: 'GET',
+                    headers: { 'Cache-Control': 'max-age=60' } // Cache for 1 minute
+                });
+                return response.ok;
+            } catch (error) {
+                return false;
+            }
+        }
+
+        async function loadSelectedReport() {
+            if (!selectedDate || !selectedDateString) {
+                return;
+            }
+
+            try {
+                const dateString = selectedDateString; // Use the original clicked date string
+                
+                const reportSection = document.getElementById('reportSection');
+                const reportContent = document.getElementById('reportContent');
+                const reportTitle = document.getElementById('reportDateTitle');
+
+                if (!reportSection || !reportContent || !reportTitle) {
+                    return;
+                }
+
+                reportTitle.textContent = formatDisplayDate(selectedDate);
+                reportSection.style.display = 'block';
+                reportContent.innerHTML = '<div style="padding: 20px; text-align: center; color: #1e3c72;">📋 Loading report for ' + formatDisplayDate(selectedDate) + '...</div>';
+
+                // Scroll to report section
+                reportSection.scrollIntoView({ behavior: 'smooth' });
+
+                // Load daily topic
+                const topicResponse = await fetch(`/api/daily-topic/${dateString}`);
+                let topicData = null;
+                
+                if (topicResponse.ok) {
+                    topicData = await topicResponse.json();
+                }
+
+                // Load signatures
+                const signaturesResponse = await fetch(`/api/daily-signatures/${dateString}`);
+                let signaturesData = null;
+                
+                if (signaturesResponse.ok) {
+                    signaturesData = await signaturesResponse.json();
+                }
+
+                // Display report
+                displayCalendarReport(topicData, signaturesData, dateString);
+
+            } catch (error) {
+                console.error('Error loading report:', error);
+                const reportContent = document.getElementById('reportContent');
+                if (reportContent) {
+                    reportContent.innerHTML = '<div class="error" style="padding: 20px; text-align: center; color: red;">❌ Error loading report. Please try again.</div>';
+                }
+            }
+        }
+
+        function displayCalendarReport(topicData, signaturesData, dateString) {
+            const reportContent = document.getElementById('reportContent');
+            const today = new Date();
+            const selectedDateTime = new Date(dateString);
+            const isFuture = selectedDateTime > today;
+
+            if (isFuture) {
+                reportContent.innerHTML = `
+                    <div class="no-report future-report">
+                        <h4>📅 Future Date</h4>
+                        <p>No report available yet - this date is in the future.</p>
+                        <p>Reports will be available after the daily safety topic is set and signatures are collected.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            if (!topicData) {
+                reportContent.innerHTML = `
+                    <div class="no-report">
+                        <h4>📝 No Report Entered Yet</h4>
+                        <p>No daily safety topic was set for this date.</p>
+                        <button class="btn btn-primary" onclick="document.getElementById('topicForm').scrollIntoView({behavior: 'smooth'})">📝 Set Today's Topic</button>
+                    </div>
+                `;
+                return;
+            }
+
+            // Display full report
+            const signatureCount = signaturesData ? signaturesData.signatures.length : 0;
+            const uniqueSigners = signaturesData ? signaturesData.uniqueSigners : 0;
+
+            reportContent.innerHTML = `
+                <div class="report-content">
+                    <div class="topic-details">
+                        <h4>📋 Daily Safety Topic</h4>
+                        <div class="detail-item">
+                            <div class="detail-label">Title</div>
+                            <div class="detail-value">${topicData.title}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Description</div>
+                            <div class="detail-value">${topicData.description}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Project</div>
+                            <div class="detail-value">${topicData.project}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Set by</div>
+                            <div class="detail-value">${topicData.createdBy}</div>
+                        </div>
+                    </div>
+
+                    <div class="signatures-summary">
+                        <h4>✍️ Signature Summary</h4>
+                        <div class="summary-stats">
+                            <div class="stat-item">
+                                <div class="stat-number">${signatureCount}</div>
+                                <div class="stat-label">Total Signatures</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">${uniqueSigners}</div>
+                                <div class="stat-label">Unique Signers</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${signaturesData && signaturesData.signatures.length > 0 ? `
+                        <div class="signatures-table-section">
+                            <h4>📝 Signatures Collected</h4>
+                            <table class="signatures-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Time Signed</th>
+                                        <th>Signature</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${signaturesData.signatures.map(sig => `
+                                        <tr>
+                                            <td>${sig.name || sig.employeeName}</td>
+                                            <td>${new Date(sig.timestamp).toLocaleString()}</td>
+                                            <td><img src="${sig.signature}" alt="Signature" class="signature-img"></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                            <button class="btn btn-secondary" onclick="printCalendarReport()">🖨️ Print Report</button>
+                        </div>
+                    ` : '<div class="no-signatures"><p>No signatures collected for this date.</p></div>'}
+                </div>
+            `;
+        }
+
+        function printCalendarReport() {
+            if (!selectedDate || !selectedDateString) {
+                alert('Please select a date first to print its report.');
+                return;
+            }
+
+            // Get the report content
+            const reportContent = document.getElementById('reportContent');
+            const reportTitle = document.getElementById('reportDateTitle');
+            
+            if (!reportContent || !reportTitle) {
+                alert('No report content available to print.');
+                return;
+            }
+
+            // Create print window
+            const printWindow = window.open('', '_blank', 'width=800,height=600');
+            const reportDate = reportTitle.textContent;
+            
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Daily Safety Report - ${reportDate}</title>
+                    <style>
+                        body {
+                            font-family: Arial, sans-serif;
+                            margin: 20px;
+                            line-height: 1.6;
+                        }
+                        .header {
+                            text-align: center;
+                            margin-bottom: 30px;
+                            border-bottom: 2px solid #1e3c72;
+                            padding-bottom: 20px;
+                        }
+                        .header h1 {
+                            color: #1e3c72;
+                            margin: 0;
+                            font-size: 24px;
+                        }
+                        .header h2 {
+                            color: #2a5298;
+                            margin: 5px 0;
+                            font-size: 18px;
+                        }
+                        .detail-item {
+                            margin: 10px 0;
+                            display: flex;
+                        }
+                        .detail-label {
+                            font-weight: bold;
+                            width: 120px;
+                            color: #1e3c72;
+                        }
+                        .detail-value {
+                            flex: 1;
+                        }
+                        .signatures-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin: 20px 0;
+                        }
+                        .signatures-table th,
+                        .signatures-table td {
+                            border: 1px solid #ddd;
+                            padding: 8px;
+                            text-align: left;
+                        }
+                        .signatures-table th {
+                            background-color: #f8f9fa;
+                            font-weight: bold;
+                            color: #1e3c72;
+                        }
+                        .signature-img {
+                            max-width: 150px;
+                            max-height: 60px;
+                        }
+                        .summary-stats {
+                            display: flex;
+                            gap: 30px;
+                            margin: 20px 0;
+                        }
+                        .stat-item {
+                            text-align: center;
+                        }
+                        .stat-number {
+                            font-size: 24px;
+                            font-weight: bold;
+                            color: #1e3c72;
+                        }
+                        .stat-label {
+                            color: #666;
+                            font-size: 14px;
+                        }
+                        h4 {
+                            color: #1e3c72;
+                            margin-top: 25px;
+                            margin-bottom: 15px;
+                        }
+                        @media print {
+                            body { margin: 0; }
+                            .no-print { display: none; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>THALLE CONSTRUCTION COMPANY</h1>
+                        <h2>"A Tully Group Company"</h2>
+                        <h2>Daily Safety Report - ${reportDate}</h2>
+                    </div>
+                    
+                    ${reportContent.innerHTML}
+                    
+                    <div style="margin-top: 40px; font-size: 12px; color: #666; text-align: center;">
+                        Generated on ${new Date().toLocaleString()}<br>
+                        Thalle Construction Company - Daily Safety Documentation
+                    </div>
+                </body>
+                </html>
+            `);
+            
+            printWindow.document.close();
+            
+            // Wait for content to load, then print
+            setTimeout(() => {
+                printWindow.print();
+                // Don't close the window automatically - let user close it
+            }, 500);
+        }
+        
+    </script>
+</body>
+</html>

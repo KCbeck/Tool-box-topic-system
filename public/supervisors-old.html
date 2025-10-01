@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supervisors Daily Topic View</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .company-header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .company-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        .company-tagline {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .topic-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 5px solid #e74c3c;
+        }
+
+        .topic-section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+        }
+
+        .topic-section h2 span {
+            font-size: 32px;
+            margin-right: 15px;
+        }
+
+        .topic-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #e74c3c;
+        }
+
+        .topic-description {
+            line-height: 1.8;
+            color: #555;
+            font-size: 18px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .topic-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .detail-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid #3498db;
+        }
+
+        .detail-label {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            color: #555;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 18px;
+        }
+
+        .error {
+            text-align: center;
+            padding: 50px;
+            color: #dc3545;
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 8px;
+            margin: 20px;
+        }
+
+        .no-topic {
+            text-align: center;
+            padding: 50px;
+            color: #856404;
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            margin: 20px;
+        }
+
+        .actions {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .signatures-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .signatures-table th {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        .signatures-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .signatures-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .signature-image {
+            max-width: 120px;
+            max-height: 40px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .employee-name {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .signature-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .btn {
+            background: #e74c3c;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+            text-decoration: none;
+            display: inline-block;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #c0392b;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+
+            .topic-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="company-header">
+            <div class="company-name">THALLE CONSTRUCTION COMPANY</div>
+            <div class="company-tagline">"A Tully Group Company"</div>
+        </div>
+
+        <div class="header">
+            <h1>Daily Safety Topic - Supervisors View</h1>
+            <p>Review today's safety topic and ensure team awareness</p>
+        </div>
+
+        <div id="content">
+            <div class="loading">Loading today's safety topic...</div>
+        </div>
+    </div>
+
+    <script>
+        let currentTopic = null;
+        let signatures = [];
+        let reportVisible = false;
+        const today = new Date().toISOString().split('T')[0];
+
+        // Load topic on page load
+        loadDailyTopic();
+
+        async function loadDailyTopic() {
+            try {
+                const response = await fetch(`/api/daily-topic/${today}`);
+                
+                if (response.ok) {
+                    currentTopic = await response.json();
+                    displayTopic();
+                } else {
+                    displayNoTopic();
+                }
+            } catch (error) {
+                console.error('Error loading topic:', error);
+                displayError();
+            }
+        }
+
+        async function loadSignatures() {
+            try {
+                const response = await fetch(`/api/daily-signatures/${today}`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    signatures = data.signatures || [];
+                    displaySignatures();
+                } else {
+                    document.getElementById('signatureContainer').innerHTML = `
+                        <div class="no-topic">
+                            <h3>📝 No Signatures Yet</h3>
+                            <p>No signatures have been collected for today's topic.</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading signatures:', error);
+                document.getElementById('signatureContainer').innerHTML = `
+                    <div class="error">
+                        <h3>⚠️ Error Loading Signatures</h3>
+                        <p>Unable to load signatures. Please try again.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function toggleSignatureReport() {
+            const reportSection = document.getElementById('signatureReport');
+            const button = event.target;
+            
+            if (reportVisible) {
+                reportSection.style.display = 'none';
+                button.textContent = '📊 View Signatures Report';
+                reportVisible = false;
+            } else {
+                reportSection.style.display = 'block';
+                button.textContent = '📊 Hide Signatures Report';
+                reportVisible = true;
+                loadSignatures();
+            }
+        }
+
+        function displaySignatures() {
+            const container = document.getElementById('signatureContainer');
+            
+            if (signatures.length > 0) {
+                const completionRate = Math.round((signatures.length / 10) * 100);
+                
+                container.innerHTML = `
+                    <div class="signature-stats">
+                        <div class="stat-card">
+                            <div class="stat-number">${signatures.length}</div>
+                            <div class="stat-label">Total Signatures</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${completionRate}%</div>
+                            <div class="stat-label">Completion Rate</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${10 - signatures.length}</div>
+                            <div class="stat-label">Still Missing</div>
+                        </div>
+                    </div>
+                    
+                    <table class="signatures-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Title</th>
+                                <th>Company</th>
+                                <th>Signature</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${signatures.map(signature => `
+                                <tr>
+                                    <td class="employee-name">${signature.name}</td>
+                                    <td>${signature.title}</td>
+                                    <td>${signature.company}</td>
+                                    <td>
+                                        <img src="${signature.signature}" alt="Signature" class="signature-image">
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="no-topic">
+                        <h3>📝 No Signatures Collected</h3>
+                        <p>No signatures have been collected for today's topic yet.</p>
+                        <p>Share the QR code with your team to start collecting signatures.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function displayTopic() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="content">
+                    <div class="topic-section">
+                        <h2><span>📋</span>Today's Safety Topic</h2>
+                        
+                        <div class="topic-title">${currentTopic.title}</div>
+                        
+                        <div class="topic-description">${currentTopic.description}</div>
+                        
+                        <div class="topic-details">
+                            <div class="detail-item">
+                                <div class="detail-label">Project</div>
+                                <div class="detail-value">${currentTopic.project}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Date</div>
+                                <div class="detail-value">${new Date(currentTopic.date).toLocaleDateString('en-US', { 
+                                    weekday: 'long', 
+                                    year: 'numeric', 
+                                    month: 'long', 
+                                    day: 'numeric' 
+                                })}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Set by</div>
+                                <div class="detail-value">${currentTopic.createdBy}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Topic ID</div>
+                                <div class="detail-value">${currentTopic.id}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <button class="btn" onclick="toggleSignatureReport()">📊 View Signatures Report</button>
+                        <button class="btn btn-secondary" onclick="loadDailyTopic()">🔄 Refresh Topic</button>
+                    </div>
+
+                    <!-- Signature Report Section -->
+                    <div id="signatureReport" style="display: none; margin-top: 30px;">
+                        <div class="topic-section">
+                            <h2><span>✍️</span>Today's Signatures</h2>
+                            <div id="signatureContainer">
+                                <div class="loading">Loading signatures...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function displayNoTopic() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="no-topic">
+                    <h3>📝 No Safety Topic Set</h3>
+                    <p>No safety topic has been assigned for today.</p>
+                    <p>Contact the safety manager to set today's topic.</p>
+                    <div style="margin-top: 20px;">
+                        <button class="btn btn-secondary" onclick="loadDailyTopic()">🔄 Check Again</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function displayError() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="error">
+                    <h3>⚠️ Error Loading Topic</h3>
+                    <p>Unable to load today's safety topic. Please check your connection and try again.</p>
+                    <div style="margin-top: 20px;">
+                        <button class="btn btn-secondary" onclick="loadDailyTopic()">🔄 Try Again</button>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
