@@ -13,7 +13,12 @@ yarn-error.log*
 
 # Data files (signatures and topics - contains sensitive data)
 data/
-*.json
+# Exclude data JSON files but allow config files
+data/**/*.json
+# Allow deployment and package configuration files
+!package*.json
+!railway.json
+!tsconfig.json
 
 # Logs
 logs/
